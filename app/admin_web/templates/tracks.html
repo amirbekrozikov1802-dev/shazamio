@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Treklar — Tingla Admin{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold">🎵 Treklar va O'zbek Qo'shiqlari Bazasi ({{ total }})</h1>
+  <form method="get" class="flex gap-2">
+    <input type="text" name="q" value="{{ q }}" placeholder="Nomi, ijrochi, tekst..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm" />
+    <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Qidirish</button>
+  </form>
+</div>
+
+<!-- Add Track Form -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-6">
+  <h2 class="font-semibold mb-3">➕ Yangi trek / o'zbekcha qo'shiq teksti qo'shish</h2>
+  <form method="post" action="{{ root_path }}/tracks/create" class="grid md:grid-cols-3 gap-3 text-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="text" name="artist" placeholder="Ijrochi *" required class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="title" placeholder="Qo'shiq nomi *" required class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="album" placeholder="Albom" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="year" placeholder="Yil (masalan 2024)" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="youtube_url" placeholder="YouTube URL" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="spotify_url" placeholder="Spotify URL" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="cover_url" placeholder="Muqova (Cover) URL" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="isrc" placeholder="ISRC kodi" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="lyrics_url" placeholder="Lyrics URL" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <textarea name="lyrics_snippet" rows="2" placeholder="Qo'shiq matni / naqarot (Whisper qidiruvi shu matndan ham qidiradi)" class="md:col-span-3 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700"></textarea>
+    <button type="submit" class="md:col-span-3 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold">Bazaga qo'shish</button>
+  </form>
+</div>
+
+<!-- Tracks Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs text-slate-400 border-b border-slate-800">
+      <tr>
+        <th class="p-3">ID</th>
+        <th class="p-3">Qo'shiq</th>
+        <th class="p-3">Havolalar / Tekst</th>
+        <th class="p-3">Amallar</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      {% for t in items %}
+      <tr>
+        <td class="p-3 text-slate-400">#{{ t.id }}</td>
+        <td class="p-3">
+          <div class="font-semibold">{{ t.artist }} — {{ t.title }}</div>
+          <div class="text-xs text-slate-400">{{ t.album or '—' }} {{ '• ' ~ t.year if t.year else '' }} {{ '• ISRC: ' ~ t.isrc if t.isrc else '' }}</div>
+          {% if t.tg_file_id %}<div class="text-xs text-emerald-400 mt-1">🎧 MP3 file_id keshlangan</div>{% endif %}
+        </td>
+        <td class="p-3 text-xs space-y-1 max-w-sm">
+          {% if t.youtube_url %}<div class="truncate text-sky-400">YT: {{ t.youtube_url }}</div>{% endif %}
+          {% if t.spotify_url %}<div class="truncate text-emerald-400">SP: {{ t.spotify_url }}</div>{% endif %}
+          {% if t.lyrics_snippet %}<div class="truncate text-slate-400">📝 {{ t.lyrics_snippet[:100] }}</div>{% endif %}
+        </td>
+        <td class="p-3">
+          <div class="flex flex-wrap gap-2">
+            {% if t.tg_file_id %}
+            <form method="post" action="{{ root_path }}/tracks/{{ t.id }}/clear-file-id">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 text-xs">file_id tozalash</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ root_path }}/tracks/{{ t.id }}/delete" onsubmit="return confirm('O‘chirishni tasdiqlaysizmi?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 text-xs">O'chirish</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="p-6 text-center text-slate-500">Treklar topilmadi.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="mt-4 flex items-center justify-between text-sm">
+  <div class="text-slate-400">Sahifa {{ page }} / {{ total_pages }} (jami {{ total }} ta qo'shiq)</div>
+  <div class="flex gap-2">
+    {% if page > 1 %}
+    <a href="{{ root_path }}/tracks?q={{ q|urlencode }}&page={{ page - 1 }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">⬅️ Oldingi</a>
+    {% endif %}
+    {% if page < total_pages %}
+    <a href="{{ root_path }}/tracks?q={{ q|urlencode }}&page={{ page + 1 }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">Keyingi ➡️</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

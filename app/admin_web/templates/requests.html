@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}So'rovlar — Tingla Admin{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold">🔎 So'rovlar &amp; Xatolar ({{ total }})</h1>
+  <form method="get" class="flex flex-wrap gap-2 text-sm">
+    <select name="status_filter" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800">
+      <option value="">Status: Barchasi</option>
+      {% for s in ["done", "not_found", "error", "pending"] %}
+      <option value="{{ s }}" {{ "selected" if status_filter == s else "" }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="source" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800">
+      <option value="">Manba: Barchasi</option>
+      {% for src in ["instagram", "youtube", "tiktok", "file", "voice", "text"] %}
+      <option value="{{ src }}" {{ "selected" if source == src else "" }}>{{ src }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold">Filtr</button>
+  </form>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs text-slate-400 border-b border-slate-800">
+      <tr>
+        <th class="p-3">ID</th>
+        <th class="p-3">User</th>
+        <th class="p-3">Manba / Usul</th>
+        <th class="p-3">Status</th>
+        <th class="p-3">Natija / Havola</th>
+        <th class="p-3">Qo'lda biriktirish (Bind Track)</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      {% for r in items %}
+      <tr class="align-top">
+        <td class="p-3 text-slate-400">#{{ r.id }}</td>
+        <td class="p-3">
+          <div>{{ r.user_id }}</div>
+          <div class="text-xs text-slate-400">{{ r.duration_ms or 0 }} ms</div>
+        </td>
+        <td class="p-3">
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-xs">{{ r.source }}</span>
+          {% if r.method %}<div class="text-xs text-slate-400 mt-1">{{ r.method }} ({{ ((r.confidence or 0)*100)|int }}%)</div>{% endif %}
+        </td>
+        <td class="p-3">
+          {% if r.status == 'done' %}
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-xs">done</span>
+          {% elif r.status == 'not_found' %}
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 text-xs">not_found</span>
+          {% elif r.status == 'error' %}
+            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-xs">error</span>
+          {% else %}
+            <span class="px-2 py-0.5 rounded bg-slate-700 text-xs">{{ r.status }}</span>
+          {% endif %}
+        </td>
+        <td class="p-3 max-w-xs">
+          {% if r.track %}
+            <div class="font-medium text-emerald-300">🎵 {{ r.track.artist }} — {{ r.track.title }}</div>
+          {% endif %}
+          {% if r.url %}
+            <div class="text-xs text-slate-400 truncate">{{ r.url }}</div>
+          {% endif %}
+          {% if r.error_message %}
+            <div class="text-xs text-rose-400 mt-1 break-words">{{ r.error_message[:180] }}</div>
+          {% endif %}
+        </td>
+        <td class="p-3">
+          <form method="post" action="{{ root_path }}/requests/{{ r.id }}/bind" class="flex flex-col gap-1.5 min-w-[220px]">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="text" name="artist" placeholder="Ijrochi" required class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs" />
+            <input type="text" name="title" placeholder="Qo'shiq nomi" required class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs" />
+            <input type="text" name="youtube_url" placeholder="YouTube URL (ixtiyoriy)" class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs" />
+            <button type="submit" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-xs font-medium">
+              Biriktirish &amp; Keshlash
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="p-6 text-center text-slate-500">So'rovlar topilmadi.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

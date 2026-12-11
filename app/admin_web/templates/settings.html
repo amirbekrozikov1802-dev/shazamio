@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Sozlamalar — Tingla Admin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">⚙️ Sozlamalar va Instagram Cookies</h1>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <h2 class="font-semibold mb-3">🍪 Instagram / YouTube yt-dlp Cookies</h2>
+    <p class="text-xs text-slate-400 mb-4">
+      Instagram Reels va yopiqroq videolarni yuklash uchun Netscape formatidagi <code>cookies.txt</code> faylini yuklang.
+    </p>
+    <div class="text-sm mb-4 p-3 rounded-lg bg-slate-800/60 space-y-1">
+      <div>Manzil: <span class="font-mono text-xs">{{ cookies_info.path }}</span></div>
+      <div>Holati:
+        {% if cookies_info.exists %}
+          <span class="text-emerald-400">Mavjud ({{ cookies_info.size }} bayt)</span>
+        {% else %}
+          <span class="text-amber-400">Yuklanmagan</span>
+        {% endif %}
+      </div>
+    </div>
+    <form method="post" action="{{ root_path }}/settings/cookies" enctype="multipart/form-data" class="space-y-3 text-sm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="file" name="cookies_file" accept=".txt" required class="block w-full text-xs text-slate-300" />
+      <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold">
+        cookies.txt yuklash
+      </button>
+    </form>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <h2 class="font-semibold mb-3">🔑 Konfiguratsiya holati (.env)</h2>
+    <div class="space-y-2 text-sm">
+      {% for k, v in providers.items() %}
+      <div class="flex justify-between p-2 rounded bg-slate-800/60">
+        <span class="text-slate-300">{{ k }}</span>
+        <span class="font-mono text-xs {{ 'text-emerald-400' if v else 'text-slate-400' }}">{{ v }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

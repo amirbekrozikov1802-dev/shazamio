@@ -1,0 +1,28 @@
+# Example Nginx reverse proxy for Tingla Bot (Webhook) + Admin Panel
+# Place in /etc/nginx/sites-available/tingla and run: sudo certbot --nginx -d bot.example.com
+
+server {
+    listen 80;
+    server_name bot.example.com;
+
+    client_max_body_size 25M;
+
+    # Telegram Webhook endpoint -> bot container
+    location /webhook {
+        proxy_pass http://127.0.0.1:8080/webhook;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Web Admin Panel -> admin container
+    # Note: set ADMIN_ROOT_PATH=/admin in .env if serving under /admin
+    location /admin/ {
+        proxy_pass http://127.0.0.1:8000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

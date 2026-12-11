@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Broadcast — Tingla Admin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">📣 Foydalanuvchilarga Xabar Tarqatish</h1>
+
+{% if last_stats %}
+<div class="mb-6 p-4 rounded-xl bg-slate-900 border border-slate-800 text-sm">
+  So'nggi broadcast natijasi: Jami <b>{{ last_stats.total }}</b> | ✅ Yuborildi: <b class="text-emerald-400">{{ last_stats.sent }}</b> | ❌ Xato: <b class="text-rose-400">{{ last_stats.failed }}</b>
+</div>
+{% endif %}
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-2xl">
+  <form method="post" action="{{ root_path }}/broadcast/send" class="space-y-4 text-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">Segment</label>
+      <select name="segment" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700">
+        <option value="all">Barcha faol foydalanuvchilar</option>
+        <option value="free">Faqat oddiy (Free) foydalanuvchilar</option>
+        <option value="premium">Faqat Premium foydalanuvchilar</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">Xabar matni (HTML qo'llab-quvvatlanadi: &lt;b&gt;, &lt;i&gt;, &lt;a&gt;)</label>
+      <textarea name="text_body" rows="5" required class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" placeholder="Yangiliklar va e'lonlar..."></textarea>
+    </div>
+    <div class="grid md:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Inline tugma matni (ixtiyoriy)</label>
+        <input type="text" name="button_text" placeholder="Kanalga o'tish" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Inline tugma havolasi (ixtiyoriy)</label>
+        <input type="url" name="button_url" placeholder="https://t.me/..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+      </div>
+    </div>
+    <button type="submit" onclick="return confirm('Xabar barcha tanlangan foydalanuvchilarga yuboriladi. Davom etasizmi?')"
+            class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold">
+      Navbatga yuborish
+    </button>
+  </form>
+</div>
+{% endblock %}

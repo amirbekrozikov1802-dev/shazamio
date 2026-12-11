@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Majburiy Obuna — Tingla Admin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">📢 Majburiy Obuna Kanallari</h1>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-6">
+  <h2 class="font-semibold mb-3">➕ Kanal qo'shish (Bot kanalda admin bo'lishi shart)</h2>
+  <form method="post" action="{{ root_path }}/channels/add" class="grid md:grid-cols-4 gap-3 text-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="number" name="chat_id" placeholder="Chat ID (masalan -1001234567890)" required class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="text" name="title" placeholder="Kanal nomi" required class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <input type="url" name="link" placeholder="https://t.me/..." required class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700" />
+    <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold">Qo'shish</button>
+  </form>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs text-slate-400 border-b border-slate-800">
+      <tr><th class="p-3">Chat ID</th><th class="p-3">Nomi</th><th class="p-3">Havola</th><th class="p-3">Holati</th><th class="p-3">Amal</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-800">
+      {% for ch in channels %}
+      <tr>
+        <td class="p-3 font-mono text-xs">{{ ch.chat_id }}</td>
+        <td class="p-3">{{ ch.title }}</td>
+        <td class="p-3 text-sky-400 truncate max-w-xs">{{ ch.link }}</td>
+        <td class="p-3">
+          <span class="px-2 py-0.5 rounded text-xs {{ 'bg-emerald-500/20 text-emerald-300' if ch.active else 'bg-slate-700 text-slate-400' }}">
+            {{ 'Faol' if ch.active else 'O‘chiq' }}
+          </span>
+        </td>
+        <td class="p-3 flex gap-2">
+          <form method="post" action="{{ root_path }}/channels/{{ ch.id }}/toggle">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="px-2.5 py-1 rounded bg-slate-800 text-xs">{{ 'O‘chirish' if ch.active else 'Yoqish' }}</button>
+          </form>
+          <form method="post" action="{{ root_path }}/channels/{{ ch.id }}/delete">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 text-xs">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="p-6 text-center text-slate-500">Majburiy obuna kanallari yo'q.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

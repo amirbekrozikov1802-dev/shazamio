@@ -1,0 +1,15 @@
+[project]
+name = "tingla-bot"
+version = "1.0.0"
+description = "Music recognition Telegram bot (Shazam-like) with Web Admin Panel"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

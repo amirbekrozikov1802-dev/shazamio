@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Tingla Admin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">📊 Tizim Holati va Statistika</h1>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+    <div class="text-xs text-slate-400">Jami foydalanuvchilar</div>
+    <div class="text-2xl font-bold mt-1">{{ stats.total_users }}</div>
+    <div class="text-xs text-emerald-400 mt-1">24h faol: {{ stats.dau }} | ⭐ {{ stats.premium_users }}</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+    <div class="text-xs text-slate-400">Aniqlash muvaffaqiyati</div>
+    <div class="text-2xl font-bold mt-1 text-emerald-400">{{ stats.success_rate }}%</div>
+    <div class="text-xs text-slate-400 mt-1">{{ stats.done_requests }} / {{ stats.total_requests }} so'rov</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+    <div class="text-xs text-slate-400">Treklar & Kesh</div>
+    <div class="text-2xl font-bold mt-1">{{ stats.total_tracks }}</div>
+    <div class="text-xs text-slate-400 mt-1">Keshlangan URL: {{ stats.total_cache }}</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+    <div class="text-xs text-slate-400">O'rtacha tezlik</div>
+    <div class="text-2xl font-bold mt-1">{{ stats.avg_duration_ms }} ms</div>
+    <div class="text-xs text-rose-400 mt-1">Topilmadi: {{ stats.not_found_requests }} | Xato: {{ stats.error_requests }}</div>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6 mb-6">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <h2 class="font-semibold mb-3">🔌 Provayderlar va Servislar</h2>
+    <div class="grid grid-cols-2 gap-2 text-sm">
+      <div class="p-2.5 rounded-lg bg-slate-800/60">Redis: <span class="{{ 'text-emerald-400' if health.redis else 'text-rose-400' }}">{{ 'OK' if health.redis else 'DOWN' }}</span></div>
+      <div class="p-2.5 rounded-lg bg-slate-800/60">IG Cookies: <span class="{{ 'text-emerald-400' if health.cookies else 'text-amber-400' }}">{{ 'Yuklangan' if health.cookies else 'Yo‘q' }}</span></div>
+      <div class="p-2.5 rounded-lg bg-slate-800/60">ACRCloud: <span class="{{ 'text-emerald-400' if health.acrcloud else 'text-slate-400' }}">{{ 'Faol' if health.acrcloud else 'O‘chiq' }}</span></div>
+      <div class="p-2.5 rounded-lg bg-slate-800/60">AudD: <span class="{{ 'text-emerald-400' if health.audd else 'text-slate-400' }}">{{ 'Faol' if health.audd else 'O‘chiq' }}</span></div>
+      <div class="p-2.5 rounded-lg bg-slate-800/60">Shazamio: <span class="{{ 'text-emerald-400' if health.shazam else 'text-slate-400' }}">{{ 'Faol' if health.shazam else 'O‘chiq' }}</span></div>
+      <div class="p-2.5 rounded-lg bg-slate-800/60">ASR Whisper: <span class="text-sky-400">{{ health.asr }}</span></div>
+    </div>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <h2 class="font-semibold mb-3">🧭 Aniqlash usullari va manbalar</h2>
+    <div class="text-sm space-y-2">
+      <div>
+        <span class="text-slate-400">Usullar:</span>
+        {% for k, v in stats.methods.items() %}
+          <span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-xs mr-1">{{ k }}: {{ v }}</span>
+        {% else %}
+          <span class="text-slate-500">Hali yo'q</span>
+        {% endfor %}
+      </div>
+      <div>
+        <span class="text-slate-400">Manbalar:</span>
+        {% for k, v in stats.sources.items() %}
+          <span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-xs mr-1">{{ k }}: {{ v }}</span>
+        {% else %}
+          <span class="text-slate-500">Hali yo'q</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-semibold">😔 So'nggi topilmagan so'rovlar (Tezkor tuzatish uchun)</h2>
+    <a href="{{ root_path }}/requests?status_filter=not_found" class="text-xs text-emerald-400 hover:underline">Barchasini ko'rish →</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="text-xs text-slate-400 border-b border-slate-800">
+        <tr><th class="py-2">ID</th><th>Manba</th><th>Havola</th><th>User ID</th><th>Sana</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800">
+        {% for r in failed_reqs %}
+        <tr>
+          <td class="py-2">#{{ r.id }}</td>
+          <td>{{ r.source }}</td>
+          <td class="max-w-xs truncate text-slate-300">{{ r.url or '—' }}</td>
+          <td>{{ r.user_id }}</td>
+          <td class="text-xs text-slate-400">{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="py-4 text-center text-slate-500">Topilmagan so'rovlar yo'q 🎉</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
